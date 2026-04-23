@@ -1,0 +1,70 @@
+openapi: 3.0.3
+info:
+  title: Unicoin API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+  /auth/otp/request:
+    post:
+      summary: Request OTP
+      responses:
+        "201":
+          description: OTP requested
+  /auth/otp/verify:
+    post:
+      summary: Verify OTP and issue tokens
+      responses:
+        "200":
+          description: Verified
+  /merchant/dashboard:
+    get:
+      summary: Merchant dashboard
+      responses:
+        "200":
+          description: Dashboard data
+  /customer/home:
+    get:
+      summary: Customer home feed
+      responses:
+        "200":
+          description: Home payload
+  /customers:
+    get:
+      summary: Merchant customer list
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated customers
+  /payments/request:
+    post:
+      summary: Create payment request
+      responses:
+        "201":
+          description: Payment created
+  /payments/{id}/confirm:
+    post:
+      summary: Confirm payment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payment status updated

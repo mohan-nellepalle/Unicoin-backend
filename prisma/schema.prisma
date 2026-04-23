@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id               String       @id @default(uuid())
+  phone            String       @unique
+  role             String       @default("CUSTOMER") // "CUSTOMER", "MERCHANT", "ADMIN"
+  name             String?
+  dob              DateTime?
+  lat              Float?
+  lng              Float?
+  isPhoneVerified  Boolean      @default(false)
+  refreshTokenHash String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  stores              Store[]          @relation("StoreOwner")
+  memberships         Membership[]     @relation("MembershipCustomer")
+  salesAsCustomer     Sale[]           @relation("SaleCustomer")
+  salesAsMerchant     Sale[]           @relation("SaleMerchant")
+  paymentsAsMerchant  Payment[]        @relation("PaymentMerchant")
+  paymentsAsCustomer  Payment[]        @relation("PaymentCustomer")
+  notifications       Notification[]   @relation("NotificationUser")
+  pointsLedger        PointsLedger[]   @relation("PointsCustomer")
+}
+
+model Store {
+  id                 String       @id @default(uuid())
+  ownerId            String
+  name               String
+  category           String
+  address            String
+  logoUrl            String?
+  lat                Float
+  lng                Float
+  pointSystemRatio   Float        @default(0.1)
+  pointExpiryMonths  Int          @default(3)
+  paymentUpiId       String?
+  paymentGatewayName String?
+  paymentQrCodeUrl   String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  owner              User             @relation("StoreOwner", fields: [ownerId], references: [id])
+  memberships        Membership[]     @relation("MembershipStore")
+  sales              Sale[]           @relation("SaleStore")
+  offers             Offer[]          @relation("OfferStore")
+  payments           Payment[]        @relation("PaymentStore")
+  pointsLedger       PointsLedger[]   @relation("PointsStore")
+}
+
+model OtpSession {
+  id                String    @id @default(uuid())
+  phone             String
+  code              String
+  attempts          Int       @default(0)
+  expiresAt         DateTime
+  resendAvailableAt DateTime
+  consumedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model PointsLedger {
+  id          String   @id @default(uuid())
+  customerId  String
+  storeId     String
+  type        String   // "EARN" | "REDEEM" | "ADJUSTMENT" | "REVERSAL"
+  points      Int
+  amount      Float?
+  sourceType  String   // "SALE" | "MANUAL" | "SYSTEM"
+  sourceId    String?
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  customer    User     @relation("PointsCustomer", fields: [customerId], references: [id])
+  store       Store    @relation("PointsStore", fields: [storeId], references: [id])
+}
+
+model Membership {
+  id            String    @id @default(uuid())
+  customerId    String
+  storeId       String
+  pointsBalance Int       @default(0)
+  totalEarned   Int       @default(0)
+  totalRedeemed Int       @default(0)
+  totalVisits   Int       @default(0)
+  lastVisitAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  customer      User      @relation("MembershipCustomer", fields: [customerId], references: [id])
+  store         Store     @relation("MembershipStore", fields: [storeId], references: [id])
+
+  @@unique([customerId, storeId])
+}
+
+model Sale {
+  id            String   @id @default(uuid())
+  storeId       String
+  merchantId    String
+  customerId    String
+  customerPhone String
+  amount        Float
+  status        String   @default("PENDING") // "PENDING", "PAID", "CANCELLED"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  store         Store    @relation("SaleStore", fields: [storeId], references: [id])
+  merchant      User     @relation("SaleMerchant", fields: [merchantId], references: [id])
+  customer      User     @relation("SaleCustomer", fields: [customerId], references: [id])
+  payments      Payment[] @relation("PaymentSale")
+}
+
+model Offer {
+  id          String    @id @default(uuid())
+  storeId     String?
+  title       String
+  description String?
+  pointsBonus Int       @default(0)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  store       Store?    @relation("OfferStore", fields: [storeId], references: [id])
+}
+
+model Payment {
+  id          String   @id @default(uuid())
+  storeId     String
+  merchantId  String
+  customerId  String
+  saleId      String?
+  amount      Float
+  status      String   @default("PENDING") // "PENDING", "SUCCESS", "FAILED"
+  method      String   @default("QR") // "QR", "UPI", "CASH", "CARD"
+  reference   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  store       Store    @relation("PaymentStore", fields: [storeId], references: [id])
+  merchant    User     @relation("PaymentMerchant", fields: [merchantId], references: [id])
+  customer    User     @relation("PaymentCustomer", fields: [customerId], references: [id])
+  sale        Sale?    @relation("PaymentSale", fields: [saleId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  body      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation("NotificationUser", fields: [userId], references: [id])
+}

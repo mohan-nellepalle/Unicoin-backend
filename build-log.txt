@@ -1,0 +1,10 @@
+﻿src/config/prisma.ts(1,10): error TS2305: Module '"@prisma/client"' has no exported member 'PrismaClient'.
+src/modules/customers/customers.controller.ts(81,6): error TS7006: Parameter 'acc' implicitly has an 'any' type.
+src/modules/customers/customers.controller.ts(81,11): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/customers/customers.controller.ts(123,6): error TS7006: Parameter 'acc' implicitly has an 'any' type.
+src/modules/customers/customers.controller.ts(123,11): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/notifications/notifications.routes.ts(3,35): error TS2307: Cannot find module './notification.model' or its corresponding type declarations.
+src/modules/offers/offers.controller.ts(5,28): error TS2307: Cannot find module '../stores/store.model' or its corresponding type declarations.
+src/modules/offers/offers.controller.ts(6,28): error TS2307: Cannot find module './offer.model' or its corresponding type declarations.
+src/modules/points/points.service.ts(54,6): error TS7006: Parameter 'acc' implicitly has an 'any' type.
+src/modules/points/points.service.ts(54,11): error TS7006: Parameter 'm' implicitly has an 'any' type.
