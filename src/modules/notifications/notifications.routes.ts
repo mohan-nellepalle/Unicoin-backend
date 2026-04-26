@@ -7,6 +7,18 @@ import { prisma } from "../../config/prisma";
 
 const router = Router();
 
+/**
+ * @openapi
+ * /notifications:
+ *   get:
+ *     tags: [Notifications]
+ *     summary: Get user notifications
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: List of notifications
+ */
 router.get(
   "/",
   requireAuth,

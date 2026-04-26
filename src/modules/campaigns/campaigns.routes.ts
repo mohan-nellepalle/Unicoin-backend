@@ -4,6 +4,18 @@ import { sendSuccess } from "../../common/utils/apiResponse";
 
 const router = Router();
 
+/**
+ * @openapi
+ * /campaigns:
+ *   get:
+ *     tags: [Campaigns]
+ *     summary: Get marketing campaigns
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Campaigns details
+ */
 router.get("/", requireAuth, (_req, res) => {
   sendSuccess(res, {
     status: "COMING_SOON",

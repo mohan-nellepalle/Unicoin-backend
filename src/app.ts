@@ -9,6 +9,8 @@ import { env } from "./config/env";
 import apiRoutes from "./routes";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler";
 import { requestId } from "./middlewares/requestId";
+import swaggerUi from "swagger-ui-express";
+import { swaggerSpec } from "./config/swagger";
 
 export const app = express();
 
@@ -29,6 +31,8 @@ app.use(morgan("combined"));
 app.use("/uploads", express.static("uploads"));
 
 app.use("/api/v1", apiRoutes);
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use(notFoundHandler);
 app.use(errorHandler);

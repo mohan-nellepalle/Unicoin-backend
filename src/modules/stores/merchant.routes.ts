@@ -6,6 +6,18 @@ import { prisma } from "../../config/prisma";
 
 const router = Router();
 
+/**
+ * @openapi
+ * /merchant/dashboard:
+ *   get:
+ *     tags: [Merchant]
+ *     summary: Get merchant dashboard statistics
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Dashboard statistics including total balance, points, and customers
+ */
 router.get(
   "/dashboard",
   requireAuth,
